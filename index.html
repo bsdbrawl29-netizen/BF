@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Для Ксюши ❤️</title>
+<style>
+    body { margin: 0; font-family: 'Arial', sans-serif; background: #fde2e4; text-align: center; padding-bottom: 100px; overflow-x: hidden; }
+    h1 { margin-top: 40px; color: #ff2e88; font-size: 1.5rem; padding: 0 10px; }
+    .gallery { display: flex; overflow-x: auto; gap: 15px; padding: 20px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; min-height: 250px; }
+    .gallery img { height: 250px; min-width: 150px; border-radius: 15px; scroll-snap-align: center; box-shadow: 0 6px 15px rgba(0,0,0,0.1); background: white; object-fit: cover; }
+    .container { max-width: 350px; margin: auto; padding: 0 10px; }
+    
+    .reason { background: white; padding: 15px; margin: 10px 0; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); cursor: pointer; transition: 0.3s; }
+    .reason:active { transform: scale(0.95); }
+    .reason b { color: #ff2e88; margin-right: 5px; }
+    .reason span { display: none; margin-top: 10px; color: #ff2e88; font-weight: bold; }
+    
+    /* Стили игры */
+    .memory-game { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
+    .memory-card { height: 80px; background: #ff2e88; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: transparent; cursor: pointer; transition: 0.3s; }
+    .memory-card.flip { background: white; color: black; border: 2px solid #ff2e88; }
+    .memory-card.matched { background: #ffb3c1; color: white; border: none; cursor: default; }
+
+    .btn-group { display: flex; justify-content: center; gap: 15px; margin-top: 30px; position: relative; min-height: 50px; }
+    .btn-yes { background: #ff2e88; color: white; border: none; padding: 12px 25px; border-radius: 15px; font-weight: bold; cursor: pointer; }
+    .btn-no { background: #eee; border: none; padding: 12px 25px; border-radius: 15px; cursor: pointer; transition: all 0.1s ease; white-space: nowrap; }
+    
+    .heart { position: fixed; bottom: -20px; animation: floatUp linear infinite; z-index: 9999; pointer-events: none; }
+    @keyframes floatUp { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-110vh); opacity: 0; } }
+    .next-btn { margin-top:20px; padding:15px 30px; border-radius:25px; border:none; background:#ff2e88; color:white; font-weight:bold; cursor:pointer; width: 100%; }
+</style>
+</head>
+<body>
+
+<audio id="bgMusic" loop><source src="https://www.mboxdrive.com" type="audio/mpeg"></audio>
+
+<h1>почему я тебя ценю 💖</h1>
+
+<div class="gallery">
+    <!-- Твои новые фото с подругой -->
+    <img src="https://i.ibb.co/n837tgXz/IMG-1310.jpg">
+    <img src="https://i.ibb.co/5WDYNRf4/IMG-1309.jpg">
+    <img src="https://i.ibb.co/mVgXxwY5/IMG-1284.jpg">
+</div>
+
+<div class="container" id="mainSection">
+    <div class="reason" onclick="toggleReason(this)"><b>✨</b> Твоё неравнодушие <span>Моя проблема твоя проблема.</span></div>
+    <div class="reason" onclick="toggleReason(this)"><b>✨</b> Твоя искренность <span>Ты переживаешь все мои события, как-будто ты это я.</span></div>
+    <div class="reason" onclick="toggleReason(this)"><b>✨</b> Твоя дружба <span>Ты по-настоящему дружишь, без масок.</span></div>
+    <div class="reason" onclick="toggleReason(this)"><b>✨</b> Твоя любовь к приключениям <span>Ты добавила мне много крутых воспоминаний.</span></div>
+    <div class="reason" onclick="toggleReason(this)"><b>✨</b> Твоя смелость <span>Ты не боишься ввязываться со мной в интересные события.</span></div>
+    <button class="next-btn" onclick="startPlay()">Давай поиграем? 🎮</button>
+</div>
+
+<div class="container" id="gameSection" style="display:none;">
+    <h2 style="color:#ff2e88;">Найди все пары 👯‍♀️</h2>
+    <div class="memory-game" id="gameBoard"></div>
+</div>
+
+<div class="container" id="congratsSection" style="display:none; margin-top:20px;">
+    <div style="background:white; padding:30px; border-radius:20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+        <h2 style="color: #ff2e88;">Ух ты! 😍</h2>
+        <p style="font-size: 1.1rem; color: #555;">Так быстро справилась! Я в тебе ни капли не сомневалась!</p>
+        <button class="next-btn" onclick="goToQuestion()">Идти дальше ✨</button>
+    </div>
+</div>
+
+<div class="container" id="questionBlock" style="display:none; margin-top:20px;">
+    <div style="background:white; padding:30px; border-radius:20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); position: relative; min-height: 180px;">
+        <h2 id="finalText">Давай будем подругами до старости, вместе копать картошку и пить самогон ? ❤️</h2>
+        <div class="btn-group">
+            <button class="btn-yes" id="yesBtn" onclick="finish()">ДА!</button>
+            <button class="btn-no" id="noBtn" onmouseover="moveNo()" ontouchstart="moveNo(event)">Нет</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const music = document.getElementById("bgMusic");
+document.addEventListener("click", () => { music.play().catch(e => {}); }, { once: true });
+
+function toggleReason(el) {
+    let span = el.querySelector("span");
+    if (span.style.display !== "block") {
+        span.style.display = "block";
+        for(let i=0; i<5; i++) setTimeout(createHeart, i * 100);
+    } else {
+        span.style.display = "none";
+    }
+}
+
+// Эмодзи для подруги
+const icons = ['💅', '💅', '🥂', '🥂', '🛍️', '🛍️', '💄', '💄', '💃', '💃', '🍕', '🍕'];
+let flippedCards = [];
+let matchedPairs = 0;
+
+function startPlay() {
+    document.getElementById("mainSection").style.display = "none";
+    document.getElementById("gameSection").style.display = "block";
+    const board = document.getElementById("gameBoard");
+    board.innerHTML = "";
+    icons.sort(() => Math.random() - 0.5);
+    icons.forEach((icon) => {
+        const card = document.createElement("div");
+        card.classList.add("memory-card");
+        card.dataset.icon = icon;
+        card.onclick = () => flipCard(card);
+        board.appendChild(card);
+    });
+}
+
+function flipCard(card) {
+    if (flippedCards.length < 2 && !card.classList.contains('flip') && !card.classList.contains('matched')) {
+        card.classList.add('flip');
+        card.innerHTML = card.dataset.icon;
+        flippedCards.push(card);
+        if (flippedCards.length === 2) setTimeout(checkMatch, 500);
+    }
+}
+
+function checkMatch() {
+    const [card1, card2] = flippedCards;
+    if (card1.dataset.icon === card2.dataset.icon) {
+        card1.classList.add('matched');
+        card2.classList.add('matched');
+        matchedPairs++;
+        if (matchedPairs === icons.length / 2) {
+            setTimeout(() => {
+                document.getElementById("gameSection").style.display = "none";
+                document.getElementById("congratsSection").style.display = "block";
+                for(let i=0; i<15; i++) setTimeout(createHeart, i * 100);
+            }, 500);
+        }
+    } else {
+        card1.classList.remove('flip'); card2.classList.remove('flip');
+        card1.innerHTML = ''; card2.innerHTML = '';
+    }
+    flippedCards = [];
+}
+
+function goToQuestion() {
+    document.getElementById("congratsSection").style.display = "none";
+    document.getElementById("questionBlock").style.display = "block";
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function moveNo(e) {
+    if(e) e.preventDefault();
+    const btn = document.getElementById("noBtn");
+    btn.style.position = "fixed";
+    const maxX = window.innerWidth - btn.offsetWidth - 30;
+    const maxY = window.innerHeight - btn.offsetHeight - 30;
+    btn.style.left = Math.max(20, Math.floor(Math.random() * maxX)) + "px";
+    btn.style.top = Math.max(20, Math.floor(Math.random() * maxY)) + "px";
+}
+
+function finish() {
+    document.getElementById("questionBlock").innerHTML = `
+        <h1 style="color: #ff2e88; margin-top: 20px;">Я тоже согласна! ❤️</h1>
+        <p style="color: #888; padding: 0 10px;">Осталось купить дачу и аппарат для самогона</p>
+    `;
+    setInterval(createHeart, 250);
+}
+
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.innerHTML = "🌸"; // Для подруги пусть летят цветочки
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.fontSize = (15 + Math.random() * 20) + "px";
+    heart.style.animation = `floatUp ${3 + Math.random() * 2}s linear forwards`;
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 5000);
+}
+</script>
+</body>
+</html>
